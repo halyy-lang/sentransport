@@ -146,3 +146,76 @@ print(f"Probabilite : {proba_max:.1%}")
 print("\nProbabilites par classe :")
 for classe, proba in zip(model_loaded.classes_, probas):
     print(f"{classe} : {proba:.1%}")
+    # Importance des features
+print("\n--- Importance des features ---")
+
+importances = model.feature_importances_
+
+for name, imp in sorted(zip(feature_cols, importances),
+                        key=lambda x: x[1],
+                        reverse=True):
+    print(f"{name:20s} : {imp:.3f}")
+    # ===== EXERCICE 2 =====
+
+def tester_patient(patient):
+    sexe_enc = le_sexe_loaded.transform([patient['sexe']])[0]
+    region_enc = le_region_loaded.transform([patient['region']])[0]
+
+    features = [
+        patient['age'],
+        sexe_enc,
+        patient['temperature'],
+        patient['tension_sys'],
+        int(patient['toux']),
+        int(patient['fatigue']),
+        int(patient['maux_tete']),
+        region_enc
+    ]
+
+    prediction = model_loaded.predict([features])[0]
+
+    print("\n--- Patient ---")
+    print(patient)
+    print("Diagnostic :", prediction)
+
+
+# Patient 1 (tu l’as déjà)
+patient1 = {
+    'age': 28,
+    'sexe': 'F',
+    'temperature': 39.5,
+    'tension_sys': 110,
+    'toux': True,
+    'fatigue': True,
+    'maux_tete': True,
+    'region': 'Dakar'
+}
+
+# Patient 2 (sain normalement)
+patient2 = {
+    'age': 22,
+    'sexe': 'M',
+    'temperature': 36.5,
+    'tension_sys': 120,
+    'toux': False,
+    'fatigue': False,
+    'maux_tete': False,
+    'region': 'Dakar'
+}
+
+# Patient 3 (malade)
+patient3 = {
+    'age': 40,
+    'sexe': 'F',
+    'temperature': 39.0,
+    'tension_sys': 105,
+    'toux': True,
+    'fatigue': True,
+    'maux_tete': True,
+    'region': 'Thiès'
+}
+
+# Tester les 3
+tester_patient(patient1)
+tester_patient(patient2)
+tester_patient(patient3)
