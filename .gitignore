@@ -17,3 +17,5 @@ Thumbs.db
 # Fichiers temporaires matplotlib
 *.png
 !figures/*.png
+# Cles API
+.env

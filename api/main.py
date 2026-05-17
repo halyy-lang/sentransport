@@ -1,6 +1,21 @@
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
+import os
+from dotenv import load_dotenv
+from groq import Groq
 
+# Charger les variables d'environnement
+load_dotenv()
+
+# Client Groq
+groq_client = None
+groq_api_key = os.getenv("GROQ_API_KEY")
+
+if groq_api_key:
+    groq_client = Groq(api_key=groq_api_key)
+    print("Client Groq initialise.")
+else:
+    print("ATTENTION : GROQ_API_KEY non trouvee.")
 class PatientInput(BaseModel):
     age: int = Field(..., ge=0, le=120)
     sexe: str = Field(...)
@@ -16,6 +31,21 @@ class DiagnosticOutput(BaseModel):
     probabilite: float
     confiance: str
     message: str
+
+
+class ExplainInput(BaseModel):
+    diagnostic: str = Field(...)
+    probabilite: float = Field(...)
+    age: int = Field(...)
+    sexe: str = Field(...)
+    temperature: float = Field(...)
+    region: str = Field(...)
+
+
+class ExplainOutput(BaseModel):
+    explication: str = Field(...)
+    modele_llm: str = Field(default="llama-3.1-8b-instant")
+    
 app = FastAPI(
     title="SenSante API",
     description="Assistant pre-diagnostic medical",
@@ -34,10 +64,10 @@ import joblib
 import numpy as np
 
 print("Chargement du modele...")
-model = joblib.load("../models/model.pkl")
-le_sexe = joblib.load("../models/encoder_sexe.pkl")
-le_region = joblib.load("../models/encoder_region.pkl")
-feature_cols = joblib.load("../models/feature_cols.pkl")
+model = joblib.load("models/model.pkl")
+le_sexe = joblib.load("models/encoder_sexe.pkl")
+le_region = joblib.load("models/encoder_region.pkl")
+feature_cols = joblib.load("models/feature_cols.pkl")
 
 print("Modele charge")
 
@@ -97,3 +127,47 @@ def health_check():
         "status": "ok",
         "message": "SenSante API is running"
     }
+
+import os
+from dotenv import load_dotenv
+from groq import Groq
+
+load_dotenv()
+
+groq_api_key = os.getenv("GROQ_API_KEY")
+groq_client = Groq(api_key=groq_api_key)
+
+SYSTEM_PROMPT = """
+Tu es un assistant médical sénégalais.
+Tu expliques les diagnostics en français simple.
+Maximum 3 phrases.
+"""
+
+@app.post("/explain", response_model=ExplainOutput)
+def explain(data: ExplainInput):
+
+    user_prompt = f"""
+    Patient : {data.sexe}, {data.age} ans
+    Région : {data.region}
+    Température : {data.temperature}
+
+    Diagnostic : {data.diagnostic}
+    Probabilité : {data.probabilite}
+    """
+
+    response = groq_client.chat.completions.create(
+        model="llama-3.1-8b-instant",
+        messages=[
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user_prompt}
+        ],
+        max_tokens=200,
+        temperature=0.3
+    )
+
+    explication = response.choices[0].message.content
+
+    return ExplainOutput(
+        explication=explication,
+        modele_llm="llama-3.1-8b-instant"
+    )
