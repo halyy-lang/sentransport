@@ -21,14 +21,23 @@ app = FastAPI(
     description="Assistant pre-diagnostic medical",
     version="0.2.0"
 )
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 import joblib
 import numpy as np
 
 print("Chargement du modele...")
-model = joblib.load("models/model.pkl")
-le_sexe = joblib.load("models/encoder_sexe.pkl")
-le_region = joblib.load("models/encoder_region.pkl")
-feature_cols = joblib.load("models/feature_cols.pkl")
+model = joblib.load("../models/model.pkl")
+le_sexe = joblib.load("../models/encoder_sexe.pkl")
+le_region = joblib.load("../models/encoder_region.pkl")
+feature_cols = joblib.load("../models/feature_cols.pkl")
 
 print("Modele charge")
 
