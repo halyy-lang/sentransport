@@ -9,6 +9,7 @@ import LigneBus from './LigneBus';
 function App() {
   const [recherche, setRecherche] = useState("");
   const [ligneSelectionnee, setLigneSelectionnee] = useState(null);
+  const [nbRecherches, setNbRecherches] = useState(0);
    const lignes = [
    { 
       id: 1,
@@ -74,17 +75,31 @@ const lignesFiltrees = lignes.filter((l) =>
   return (
     <div className="App">
       <Header />
-
+<p>
+  Vous avez effectué {nbRecherches} recherche(s)
+</p>
       <main className="contenu">
 
+  <>
   <Recherche
     valeur={recherche}
-    onChange={setRecherche}
+    onChange={(valeur) => {
+  setRecherche(valeur);
+  setNbRecherches(nbRecherches + 1);
+}}
   />
+
+  <button onClick={() => setRecherche("")}>
+    Effacer
+  </button>
+</>
 
   <p className="resultat-recherche">
     {lignesFiltrees.length} lignes trouvées
   </p>
+  {lignesFiltrees.length === 0 && (
+  <p>Aucune ligne trouvée</p>
+)}
 
   <ListeLignes
   lignes={lignesFiltrees}
