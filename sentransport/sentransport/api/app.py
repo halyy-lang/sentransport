@@ -5,15 +5,25 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
-# Charger les données depuis le fichier JSON
+# Charger les lignes
 with open("lignes_ddd.json", "r") as f:
     lignes = json.load(f)
+
+# Charger les arrêts
+with open("arrets.json", "r") as f:
+    arrets = json.load(f)
 
 @app.route("/")
 def accueil():
     return jsonify({
         "message": "Bienvenue sur l’API SenTransport !",
-        "endpoints": ["/lignes", "/lignes/<id>"]
+        "endpoints": [
+            "/lignes",
+            "/lignes/<id>",
+            "/arrets",
+            "/stats",
+            "/lignes/recherche"
+        ]
     })
 
 @app.route("/lignes")
@@ -28,33 +38,35 @@ def get_ligne(ligne_id):
     )
 
     if ligne is None:
-        return jsonify({"erreur": "Ligne non trouvee"}), 404
+        return jsonify({
+            "erreur": "Ligne non trouvee"
+        }), 404
 
     return jsonify(ligne)
 
 @app.route("/arrets")
 def get_arrets():
-    tous_arrets = []
+    return jsonify(arrets)
 
-    for ligne in lignes:
-        tous_arrets.extend(ligne["listeArrets"])
-
-    arrets_uniques = list(set(tous_arrets))
-
-    return jsonify(arrets_uniques)
 @app.route("/stats")
 def get_stats():
     total_lignes = len(lignes)
 
-    total_arrets = sum(ligne["arrets"] for ligne in lignes)
+    total_arrets = sum(
+        ligne["arrets"] for ligne in lignes
+    )
 
-    ligne_max = max(lignes, key=lambda l: l["arrets"])
+    ligne_max = max(
+        lignes,
+        key=lambda l: l["arrets"]
+    )
 
     return jsonify({
         "nombre_lignes": total_lignes,
         "nombre_arrets": total_arrets,
         "ligne_plus_arrets": ligne_max["numero"]
     })
+
 @app.route("/lignes/recherche")
 def rechercher_lignes():
     q = request.args.get("q", "").lower()
@@ -66,5 +78,6 @@ def rechercher_lignes():
     ]
 
     return jsonify(resultat)
+
 if __name__ == "__main__":
     app.run(debug=True, port=5000)

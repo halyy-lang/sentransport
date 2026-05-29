@@ -92,5 +92,19 @@
       "HLM",
       "Sandaga"
     ]
-  }
+  },
+{
+  "id": 7,
+  "numero": "22",
+  "depart": "Yoff",
+  "arrivee": "Colobane",
+  "arrets": ["Yoff", "Ouakam", "Fann", "Colobane"]
+},
+{
+  "id": 8,
+  "numero": "24",
+  "depart": "Keur Massar",
+  "arrivee": "Petersen",
+  "arrets": ["Keur Massar", "Parcelles", "Grand Yoff", "Petersen"]
+}
 ]
