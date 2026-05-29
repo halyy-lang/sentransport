@@ -1,0 +1,9 @@
+.recherche {
+  margin-bottom: 20px;
+}
+
+.recherche-entree {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+}
