@@ -9,21 +9,20 @@ pinned: false
 
 # SenSante
 
-Assistant de pre-diagnostic medical pour le Senegal.
+Assistant pré-diagnostique médical pour le Sénégal.
 
-## Description
+## Demo en ligne
+https://halee123-sensante.hf.space
 
-SenSante utilise le Machine Learning pour aider au pre-diagnostic des maladies courantes (paludisme, grippe, typhoide) a partir des symptomes du patient.
-
-## Structure du projet
-
-- `data/` : Donnees patients (CSV)
-- `models/` : Modele ML serialize
-- `api/` : API FastAPI
-- `frontend/` : Interface web
-- `notebooks/` : Scripts d'exploration
+## Stack
+- Scikit-learn (modèle ML)
+- FastAPI (API REST)
+- Tailwind CSS (frontend responsive)
+- Groq / Llama 3 (explication LLM)
+- Docker (conteneurisation)
 
 ## Auteur
+Halimatou Diallo - L2 GLSI A - ESP/UCAD - 2026
 ## Exercice 3 - Réflexion
 
 1. Qualité des données : certaines données peuvent être incomplètes ou erronées.
