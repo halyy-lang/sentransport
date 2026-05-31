@@ -72,9 +72,14 @@ feature_cols = joblib.load("models/feature_cols.pkl")
 print("Modele charge")
 
 @app.get("/health")
+def health_check():
+    return {
+        "status": "ok",
+        "message": "SenSante API is running"
+    }
+
 @app.post("/predict", response_model=DiagnosticOutput)
 def predict(patient: PatientInput):
-
     try:
         sexe_enc = le_sexe.transform([patient.sexe])[0]
     except:
@@ -122,11 +127,7 @@ def predict(patient: PatientInput):
         confiance=confiance,
         message="Consultez un medecin"
     )
-def health_check():
-    return {
-        "status": "ok",
-        "message": "SenSante API is running"
-    }
+
 
 import os
 from dotenv import load_dotenv
@@ -171,3 +172,11 @@ def explain(data: ExplainInput):
         explication=explication,
         modele_llm="llama-3.1-8b-instant"
     )
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+
+app.mount("/static", StaticFiles(directory="frontend"), name="static")
+
+@app.get("/")
+def serve_frontend():
+    return FileResponse("frontend/index.html")
